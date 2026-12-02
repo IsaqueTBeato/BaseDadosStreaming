@@ -87,7 +87,8 @@ CREATE TABLE Assinatura(
 	IdAssinatura INT AUTO_INCREMENT,
     DataAssinatura DATE,
     IdPlano INT,
-    CONSTRAINT PK_Assinatura PRIMARY KEY(IdAssinatura)
+    CONSTRAINT PK_Assinatura PRIMARY KEY(IdAssinatura),
+    CONSTRAINT FK_Plano FOREIGN KEY(IdPlano) REFERENCES Plano(IdPlano)
 );
 
 CREATE TABLE Plano(
@@ -113,7 +114,7 @@ CREATE TABLE Assinante(
     Email VARCHAR(150) NOT NULL UNIQUE CHECK(Email LIKE "%@%"),
     IdAssinatura INT,
     IdMetodoPagamento INT,
-	CONSTRAINT PK_Assinate PRIMARY KEY(IdAssinante),
+	CONSTRAINT PK_Assinante PRIMARY KEY(IdAssinante),
     CONSTRAINT FK_Assinatura FOREIGN KEY(IdAssinatura) REFERENCES Assinatura(IdAssinatura),
     CONSTRAINT FK_MetodoPagamento FOREIGN KEY(IdMetodoPagamento) REFERENCES MetodoPagamento(IdMetodoPagamento)
 );
