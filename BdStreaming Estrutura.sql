@@ -127,13 +127,13 @@ CREATE TABLE Favorito(
     CONSTRAINT FK_PerfilF FOREIGN KEY(IdPerfil) REFERENCES Perfil(IdPerfil)
 );
 
-CREATE TABLE Resenha(
-	IdResenha INT AUTO_INCREMENT,
+CREATE TABLE CriticaCinema(
+	IdCritica INT AUTO_INCREMENT,
     Avaliacao DECIMAL(3, 2) NOT NULL CHECK(Avaliacao BETWEEN 1.00 AND 5.00),
     Comentario TEXT,
     IdFilme INT,
     IdPerfil INT,
-	CONSTRAINT PK_Resenha PRIMARY KEY(IdResenha),
+	CONSTRAINT PK_CriticaCinema PRIMARY KEY(IdCritica),
     CONSTRAINT FK_FilmeR FOREIGN KEY(IdFilme) REFERENCES Filme(IdFilme),
     CONSTRAINT FK_PerfilR FOREIGN KEY(IdPerfil) REFERENCES Perfil(IdPerfil)
 );
