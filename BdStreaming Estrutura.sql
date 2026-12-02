@@ -111,7 +111,7 @@ CREATE TABLE Perfil(
 CREATE TABLE Assinante(
 	IdAssinante INT AUTO_INCREMENT,
     NomeUtilizador VARCHAR(150) NOT NULL,
-    Email VARCHAR(150) NOT NULL UNIQUE CHECK(Email LIKE "%@%"),
+    Email VARCHAR(150) NOT NULL UNIQUE CHECK(Email LIKE "%@%.%"),
     IdAssinatura INT,
     IdMetodoPagamento INT,
 	CONSTRAINT PK_Assinante PRIMARY KEY(IdAssinante),
