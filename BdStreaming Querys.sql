@@ -1,0 +1,160 @@
+-- =============================
+-- QUERYS PARA A BASE DE DADOS
+-- =============================
+-- 1. Quais são os filmes disponíveis na plataforma que foram lançados a partir de 2010?
+-- Apresenta o título, a data de lançamento e a duração de cada filme.
+SELECT Titulo AS 'Título', DataLancamento AS 'Data de Lançamento', Duracao AS 'Duração'
+FROM Filme
+WHERE YEAR(DataLancamento) >= 2010;
+
+-- 2. Quais são os 5 filmes mais longos presentes na plataforma? 
+-- Apresenta o título e a respetiva duração, começando pelo mais longo.
+SELECT Titulo AS 'Título', Duracao AS 'Duração'
+FROM Filme
+ORDER BY Duracao DESC LIMIT 5;
+
+-- 3. Quais são os filmes pertencentes ao género de ficção científica? 
+-- Apresenta também o nome do respetivo diretor e da produtora responsável.
+SELECT f.Titulo AS 'Título', gf.Nome AS 'Género do Filme',
+d.Nome AS 'Diretor', p.Nome AS 'Produtora'
+FROM Filme f
+JOIN GeneroFilme gf ON f.IdGeneroFilme = gf.IdGeneroFilme
+JOIN Diretor d ON f.IdDiretor = d.IdDiretor
+JOIN Produtora p ON f.IdProdutora = p.IdProdutora
+WHERE gf.Nome = "Ficção científica";
+
+-- 4. Quais são os atores que participaram em mais de um filme da plataforma? 
+-- Apresenta o nome de cada ator e a quantidade de filmes em que participou.
+SELECT a.Nome AS 'Ator', COUNT(*) AS 'Quantidade de Filmes'
+FROM Ator a
+JOIN FilmeAtor fa ON a.IdAtor = fa.IdAtor
+GROUP BY a.IdAtor
+HAVING COUNT(*) > 1;
+
+-- 5. Quais são os filmes escritos por cada roteirista? 
+-- Apresenta o título do filme e o nome dos respetivos roteiristas.
+SELECT f.Titulo AS 'Filme', GROUP_CONCAT(DISTINCT r.Nome SEPARATOR ', ') AS 'Roteiristas'
+FROM Filme f
+JOIN FilmeRoteirista fr ON f.IdFilme = fr.IdFilme
+JOIN Roteirista r ON fr.IdRoteirista = r.IdRoteirista
+GROUP BY f.IdFilme, f.Titulo;
+
+-- 6. Qual é a avaliação média atribuída pelos utilizadores a cada filme? 
+-- Apresenta o título e a respetiva média de avaliações, começando pelos filmes mais bem classificados.
+SELECT f.Titulo AS 'Título', ROUND(AVG(cc.Avaliacao), 2) AS 'Média de Avaliações'
+FROM Filme f
+JOIN CriticaCinema cc ON f.IdFilme = cc.IdFilme
+GROUP BY f.IdFilme
+ORDER BY AVG(cc.Avaliacao) DESC;
+
+-- 7. Quais são os filmes que possuem uma avaliação média igual ou superior a 4,5 valores? 
+-- Apresenta também a quantidade de críticas recebidas por cada um.
+SELECT f.Titulo AS 'Título', ROUND(AVG(cc.Avaliacao), 2) AS 'Média de Avaliações',
+COUNT(*) AS 'Total de Críticas'
+FROM Filme f
+JOIN CriticaCinema cc ON f.IdFilme = cc.IdFilme
+GROUP BY f.IdFilme
+HAVING AVG(cc.Avaliacao) >= 4.5
+ORDER BY AVG(cc.Avaliacao) DESC;
+
+-- 8. Quais são as produtoras responsáveis pelos filmes com maior investimento? 
+-- Apresenta o nome da produtora, os filmes produzidos e o investimento total associado às suas produções.
+SELECT p.Nome AS 'Produtora', GROUP_CONCAT(DISTINCT f.Titulo SEPARATOR ', ') AS 'Filmes',
+SUM(f.Investimento) AS 'Total de Investimentos'
+FROM Produtora p
+JOIN Filme f ON p.IdProdutora = f.IdFilme
+GROUP BY p.IdProdutora
+ORDER BY SUM(Investimento) DESC;
+
+-- 9. Quais são os métodos de pagamento mais utilizados pelos assinantes da plataforma? 
+-- Apresenta cada método e a quantidade de assinantes que o utiliza.
+SELECT mp.Nome AS 'Método de Pagamento', COUNT(*) AS 'Total de Utilizações'
+FROM MetodoPagamento mp
+JOIN Assinante a ON mp.IdMetodoPagamento = a.IdMetodoPagamento
+GROUP BY mp.IdMetodoPagamento
+ORDER BY COUNT(*) DESC;
+
+-- 10. Quais são os assinantes que possuem uma subscrição do plano Premium? 
+-- Apresenta o nome de utilizador, o email e a data em que efetuaram a assinatura.
+SELECT ate.NomeUtilizador AS 'Assinante', ate.Email, ara.DataAssinatura AS 'Data Assinatura',
+p.Nome AS 'Plano'
+FROM Assinante ate
+JOIN Assinatura ara ON ate.IdAssinatura = ara.IdAssinatura
+JOIN Plano p ON ara.IdPlano = p.IdPlano
+WHERE p.Nome = "Premium";
+
+-- 11. Quantos assinantes estão associados a cada plano disponível na plataforma? 
+-- Apresenta o nome do plano, o preço mensal e o número de assinantes correspondentes.
+SELECT p.Nome AS 'Plano', p.Preco AS 'Preço(€)', COUNT(*) AS 'Total Assinantes'
+FROM Plano p
+JOIN Assinatura a ON p.IdPlano = a.IdPlano
+GROUP BY p.IdPlano;
+
+-- 12. Qual seria a faturação mensal estimada da plataforma, considerando o preço 
+-- de cada plano e a quantidade de assinantes associados a ele? Apresenta também o valor total estimado.
+SELECT COUNT(*) AS 'Total Assinantes', SUM(p.Preco) AS 'Faturamento Total Estimado'
+FROM Plano p
+JOIN Assinatura a ON p.IdPlano = a.IdPlano;
+
+-- 13. Quais são os filmes cuja avaliação média é superior à avaliação média geral 
+-- de todos os filmes da plataforma? Apresenta o título e a respetiva avaliação média.
+SELECT f.Titulo AS 'Título', ROUND(AVG(cc.Avaliacao), 2) AS 'Média de Avaliações'
+FROM Filme f
+JOIN CriticaCinema cc ON f.IdFilme = cc.IdFilme
+GROUP BY f.IdFilme
+HAVING AVG(cc.Avaliacao) > (SELECT AVG(Avaliacao) FROM CriticaCinema)
+ORDER BY AVG(cc.Avaliacao) DESC;
+
+-- 14. Quais são os filmes cujo investimento de produção foi superior ao investimento médio 
+-- de todos os filmes registados na base de dados? Apresenta o título, a data de lançamento e
+-- o investimento de cada filme.
+SELECT Titulo AS 'Título', DataLancamento AS 'Data de Lançamento', Investimento
+FROM Filme
+WHERE Investimento > (SELECT AVG(Investimento) FROM Filme);
+
+-- =====================
+-- OTIMIZAÇÃO E BACKUP
+-- =====================
+-- 1.
+SELECT p.Nome AS 'Produtora', GROUP_CONCAT(DISTINCT f.Titulo SEPARATOR ', ') AS 'Filmes',
+SUM(f.Investimento) AS 'Total de Investimentos'
+FROM Produtora p
+JOIN Filme f ON p.IdProdutora = f.IdFilme
+GROUP BY p.IdProdutora
+ORDER BY SUM(Investimento) DESC;
+
+-- 2.
+EXPLAIN SELECT p.Nome AS 'Produtora', GROUP_CONCAT(DISTINCT f.Titulo SEPARATOR ', ') AS 'Filmes',
+SUM(f.Investimento) AS 'Total de Investimentos'
+FROM Produtora p
+JOIN Filme f ON p.IdProdutora = f.IdFilme
+GROUP BY p.IdProdutora
+ORDER BY SUM(Investimento) DESC;
+
+-- 3.
+EXPLAIN ANALYZE SELECT p.Nome AS 'Produtora', GROUP_CONCAT(DISTINCT f.Titulo SEPARATOR ', ') AS 'Filmes',
+SUM(f.Investimento) AS 'Total de Investimentos'
+FROM Produtora p
+JOIN Filme f ON p.IdProdutora = f.IdFilme
+GROUP BY p.IdProdutora
+ORDER BY SUM(Investimento) DESC;
+
+-- 4.
+CREATE INDEX idx_Filme_Investimento ON Filme(Investimento);
+
+-- 5.
+EXPLAIN ANALYZE SELECT p.Nome AS 'Produtora', GROUP_CONCAT(DISTINCT f.Titulo SEPARATOR ', ') AS 'Filmes',
+SUM(f.Investimento) AS 'Total de Investimentos'
+FROM Produtora p
+JOIN Filme f ON p.IdProdutora = f.IdFilme
+GROUP BY p.IdProdutora
+ORDER BY SUM(Investimento) DESC;
+-- Após o índice, a velocidade de execução das partes relacionadas a coluna Investimento diminuil.
+-- Basicamente, agora a consulta faz mais rapido a instrução de soma, tanto para ordenar os resultar quanto o que vai aparecer
+-- no resultado da query.
+
+-- 6.
+OPTIMIZE TABLE Filme;
+
+-- 7.
+-- mysqldump -u root -p BdStreaming > BackupBdStreaming.sql
