@@ -112,6 +112,74 @@ SELECT Titulo AS 'Título', DataLancamento AS 'Data de Lançamento', Investiment
 FROM Filme
 WHERE Investimento > (SELECT AVG(Investimento) FROM Filme);
 
+-- =================================
+-- INTEGRIDADE, TRANSAÇÕES E USERS
+-- =================================
+-- 1.
+-- Mostra todas as restrições existentes
+SELECT
+ tc.TABLE_SCHEMA,
+ tc.TABLE_NAME,
+ tc.CONSTRAINT_NAME,
+ tc.CONSTRAINT_TYPE
+FROM information_schema.TABLE_CONSTRAINTS tc
+WHERE tc.TABLE_SCHEMA = 'bdstreaming';
+
+-- Mostra as relações entre tabelas através das chaves estrangeiras
+SELECT *
+FROM information_schema.KEY_COLUMN_USAGE
+WHERE TABLE_SCHEMA = 'BdStreaming'
+AND REFERENCED_TABLE_NAME IS NOT NULL;
+
+-- Exemplo para verificar se existem registos sem correspondência nas tabelas relacionadas
+SELECT *
+FROM Filme f
+LEFT JOIN Produtora p
+ON f.IdProdutora = p.IdProdutora
+WHERE f.IdProdutora IS NOT NULL
+AND p.IdProdutora IS NULL;
+
+-- 2.
+-- Transação que permite criar uma assinatura nova e adiciona um assinante.
+-- O ROLLBACK permite cancelar apenas a inserção do assinante, mantendo a assinatura. O COMMIT guarda a alteração.
+START TRANSACTION;
+INSERT INTO Assinatura (DataAssinatura, IdPlano)
+VALUES (CURRENT_DATE(), 3);
+SAVEPOINT sp;
+INSERT INTO Assinante
+(NomeUtilizador, Email, IdAssinatura, IdMetodoPagamento)
+VALUES ('Joao', 'joao@email.com', LAST_INSERT_ID(), 1);
+ROLLBACK TO sp;
+COMMIT;
+
+-- 3.
+-- Foram criados dois roles com permissões diferentes.
+-- consulta: permite apenas visualizar dados.
+-- gestao_assinaturas: permite consultar, inserir e atualizar dados relacionados com assinaturas.
+CREATE ROLE IF NOT EXISTS 'consulta';
+CREATE ROLE IF NOT EXISTS 'gestao_assinaturas';
+
+GRANT SELECT ON BdStreaming.Filme TO 'consulta';
+GRANT SELECT ON BdStreaming.GeneroFilme TO 'consulta';
+GRANT SELECT ON BdStreaming.Ator TO 'consulta';
+
+GRANT SELECT, INSERT, UPDATE ON BdStreaming.Assinante TO 'gestao_assinaturas';
+GRANT SELECT, INSERT, UPDATE ON BdStreaming.Assinatura TO 'gestao_assinaturas';
+GRANT SELECT ON BdStreaming.Plano TO 'gestao_assinaturas';
+GRANT SELECT ON BdStreaming.MetodoPagamento TO 'gestao_assinaturas';
+
+-- Foram criados dois utilizadores e associados aos respetivos roles, recebendo as permissões definidas para cada função.
+CREATE USER IF NOT EXISTS 'utilizador_consulta'@'localhost'
+IDENTIFIED BY 'Password123';
+CREATE USER IF NOT EXISTS 'gestor_assinaturas'@'localhost'
+IDENTIFIED BY 'Password456';
+
+GRANT 'consulta' TO 'utilizador_consulta'@'localhost';
+GRANT 'gestao_assinaturas' TO 'gestor_assinaturas'@'localhost';
+
+SET DEFAULT ROLE ALL TO 'utilizador_consulta'@'localhost';
+SET DEFAULT ROLE ALL TO 'gestor_assinaturas'@'localhost';
+
 -- =====================
 -- OTIMIZAÇÃO E BACKUP
 -- =====================
