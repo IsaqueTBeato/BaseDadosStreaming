@@ -180,6 +180,12 @@ GRANT 'gestao_assinaturas' TO 'gestor_assinaturas'@'localhost';
 SET DEFAULT ROLE ALL TO 'utilizador_consulta'@'localhost';
 SET DEFAULT ROLE ALL TO 'gestor_assinaturas'@'localhost';
 
+-- PROPRIEDADES ACID
+-- Atomicidade: a transação é executada como uma unidade, permitindo confirmar ou cancelar alterações.
+-- Consistência: as alterações respeitam as regras e restrições da base de dados.
+-- Isolamento: as transações são executadas de forma isolada relativamente a outras transações.
+-- Durabilidade: após o COMMIT, as alterações ficam guardadas.
+
 -- =====================
 -- OTIMIZAÇÃO E BACKUP
 -- =====================
