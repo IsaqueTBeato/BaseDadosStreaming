@@ -62,7 +62,7 @@ ORDER BY AVG(cc.Avaliacao) DESC;
 SELECT p.Nome AS 'Produtora', GROUP_CONCAT(DISTINCT f.Titulo SEPARATOR ', ') AS 'Filmes',
 SUM(f.Investimento) AS 'Total de Investimentos'
 FROM Produtora p
-JOIN Filme f ON p.IdProdutora = f.IdFilme
+JOIN Filme f ON p.IdProdutora = f.IdProdutora
 GROUP BY p.IdProdutora
 ORDER BY SUM(Investimento) DESC;
 
