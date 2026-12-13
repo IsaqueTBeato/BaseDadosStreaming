@@ -223,8 +223,8 @@ FROM Produtora p
 JOIN Filme f ON p.IdProdutora = f.IdFilme
 GROUP BY p.IdProdutora
 ORDER BY SUM(Investimento) DESC;
--- Após o índice, a velocidade de execução das partes relacionadas a coluna Investimento diminuil.
--- Basicamente, agora a consulta faz mais rapido a instrução de soma, tanto para ordenar os resultar quanto o que vai aparecer
+-- Após o índice, a velocidade de execução das partes relacionadas a coluna Investimento diminui.
+-- Basicamente, agora a consulta faz mais rapido a instrução de soma, tanto para ordenar os resultados quanto o que vai aparecer
 -- no resultado da query.
 
 -- 6.
